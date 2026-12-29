@@ -3,78 +3,283 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kat &amp; Hayden | Austin, TX</title>
+<title>Kat &amp; Hayden | December 4, 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&family=Great+Vibes&display=swap">
 <style>
-  :root { --ink:#2f2a26; --paper:#fbf8f3; --line:#e6ded2; --stay:#3f6b5b; --visit:#b5553a; --venue:#6b4c8a; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: Georgia, serif; color:var(--ink); background:var(--paper); line-height:1.5; }
-  header, main, footer { max-width:1000px; margin:0 auto; padding:24px 16px; }
-  header, footer { text-align:center; }
-  h1 { margin:0 0 4px; font-weight:normal; font-size:2.4rem; }
-  .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-  button { font:inherit; padding:6px 16px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--ink); cursor:pointer; }
-  button[aria-pressed="true"] { background:var(--ink); color:#fff; }
-  #map { height:460px; border:1px solid var(--line); border-radius:12px; display:flex; align-items:center; justify-content:center; text-align:center; padding:16px; }
-  ul { list-style:none; padding:0; display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }
+  :root { --cream:#fbf8f3; --ink:#2f2a26; --burgundy:#6e1e2c; --forest:#1f4d36; --gold:#8c6a2f; --berry:#a2383c; --line:#e6ded2; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; }
+  body { font-family:Georgia, "Times New Roman", serif; color:var(--ink); background:var(--cream); line-height:1.55; }
+  #stage { position:fixed; inset:0; height:100dvh; }
+  #links { position:absolute; inset:0; width:100%; height:100%; }
+  #links path { fill:none; stroke:var(--gold); stroke-width:1.5; stroke-dasharray:2 7; stroke-linecap:round; }
+  .node { position:absolute; overflow:hidden; border:2px solid var(--c); background:var(--c); transition:background-color .5s, box-shadow .2s, border-radius .6s; box-shadow:0 6px 20px rgba(47,42,38,.18); }
+  .node.active { background:var(--cream); }
+  .tab { position:absolute; inset:0; width:100%; border:0; background:none; color:var(--cream); font:italic 1.15rem Georgia, serif; cursor:pointer; padding:4px; }
+  .node:not(.active):hover { box-shadow:0 0 0 6px rgba(140,106,47,.3); }
+  .tab:focus-visible { outline:3px solid var(--cream); outline-offset:-8px; border-radius:50%; }
+  @media (max-width:759px) { h2 { font-size:1.6rem; } }
+  .node.active .tab { display:none; }
+  .panel { position:absolute; overflow:auto; padding:4px 8px; opacity:0; visibility:hidden; }
+  .node.active.ready .panel { opacity:1; visibility:visible; transition:opacity .35s; }
+  .wrap { max-width:860px; margin:0 auto; }
+  .center { min-height:100%; display:flex; flex-direction:column; justify-content:center; text-align:center; }
+  h1, h2, h3 { font-weight:normal; line-height:1.2; }
+  h1 { font-size:clamp(2.4rem,7vw,4.6rem); color:var(--burgundy); margin:8px 0; }
+  h2 { font-size:2rem; color:var(--c); margin:0 0 16px; text-align:center; }
+  .kicker { text-transform:uppercase; letter-spacing:.22em; font-size:.8rem; color:var(--forest); margin:0; }
+  .date { font-size:1.4rem; color:var(--forest); margin:0 0 20px; }
+  .rule { width:90px; height:1px; background:var(--gold); border:0; margin:16px auto; }
+  a { color:var(--forest); }
+  .btn { display:inline-block; font:inherit; padding:8px 20px; border:1px solid var(--forest); border-radius:999px; background:transparent; color:var(--forest); text-decoration:none; cursor:pointer; margin:4px; }
+  .btn.solid, .btn[aria-pressed="true"] { background:var(--forest); color:var(--cream); }
+  .filters { text-align:center; margin-bottom:12px; }
+  #map { height:min(46vh,440px); border:1px solid var(--line); border-radius:12px; display:flex; align-items:center; justify-content:center; text-align:center; padding:16px; }
+  ul { list-style:none; padding:0; display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); }
   li { background:#fff; border:1px solid var(--line); border-left:5px solid; border-radius:8px; padding:12px 14px; }
   li h3 { margin:0 0 4px; font-size:1.05rem; }
   li p { margin:0 0 8px; }
-  a { color:inherit; margin-right:12px; }
-  .registry { display:inline-block; padding:10px 24px; background:var(--ink); color:#fff; border-radius:999px; text-decoration:none; margin:0; }
+  li a { margin-right:12px; }
+  details { border-bottom:1px solid var(--line); padding:12px 0; }
+  summary { cursor:pointer; font-size:1.15rem; color:var(--burgundy); }
+
+  /* ----- Evergreen and gold theme ----- */
+  :root { --pine:#0f271c; --champagne:#d8bd7e; }
+  body { font-family:"Cormorant Garamond", Georgia, serif; font-size:1.14rem; font-weight:500;
+    background:radial-gradient(ellipse at 50% 40%, #1d4632 0%, var(--pine) 55%, #081710 100%) fixed; }
+  /* faint gold flecks */
+  body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.35;
+    background-image:radial-gradient(#d8bd7e 1px, transparent 1.6px), radial-gradient(#f3e6c4 .8px, transparent 1.4px);
+    background-size:137px 149px, 89px 97px; background-position:11px 23px, 51px 67px; }
+  #links path { stroke:var(--champagne); stroke-width:1.2; stroke-dasharray:none; opacity:.75; }
+  .node { border:1px solid var(--champagne); background:radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--c), #fff 16%), var(--c) 70%);
+    box-shadow:0 12px 34px rgba(0,0,0,.45), inset 0 0 0 4px var(--c), inset 0 0 0 5px rgba(216,189,126,.7); }
+  .node.active { background:var(--cream);
+    box-shadow:0 24px 70px rgba(0,0,0,.5), inset 0 0 0 7px var(--cream), inset 0 0 0 8px var(--champagne); }
+  .node:not(.active):hover { box-shadow:0 0 28px rgba(216,189,126,.7), inset 0 0 0 4px var(--c), inset 0 0 0 5px var(--champagne); }
+  .tab { font:italic 600 1.3rem "Cormorant Garamond", Georgia, serif; text-shadow:0 1px 3px rgba(0,0,0,.35); padding:10px; line-height:1.15; }
+  .btn { font-family:inherit; font-weight:600; }
+  h1 { font-family:"Great Vibes", "Cormorant Garamond", cursive; font-size:clamp(3.2rem,8vw,5.6rem); line-height:1.15; }
+  h2 { font-family:"Great Vibes", "Cormorant Garamond", cursive; font-size:2.6rem; }
+  h3 { font-weight:600; font-size:1.5rem; margin:8px 0; }
+  .kicker { font-weight:600; color:var(--gold); }
+  .date { font-style:italic; font-size:1.6rem; }
+  .rule { width:180px; height:14px; margin:6px auto 12px;
+    background:linear-gradient(90deg, transparent, var(--gold)) left center/40% 1px no-repeat,
+      linear-gradient(270deg, transparent, var(--gold)) right center/40% 1px no-repeat,
+      radial-gradient(circle, var(--burgundy) 4px, transparent 5px) center no-repeat; }
+  @media (max-width:759px) { h1 { font-size:3.3rem; } h2 { font-size:2.1rem; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Kat &amp; Hayden</h1>
-  <p>Wedding date · Austin, Texas</p>
-</header>
+<main id="stage">
+  <svg id="links" aria-hidden="true"></svg>
 
-<main>
-  <h2>Where to stay and what to see</h2>
-  <div class="filters">
-    <button data-filter="all" aria-pressed="true">Everything</button>
-    <button data-filter="stay" aria-pressed="false">Where to stay</button>
-    <button data-filter="visit" aria-pressed="false">Our favorites</button>
-  </div>
-  <div id="map">Map appears here once a Google Maps API key is added.</div>
-  <ul id="list"></ul>
+  <section class="node" data-id="home" style="--c:var(--burgundy)">
+    <button class="tab">Kat &amp; Hayden</button>
+    <div class="panel"><div class="wrap center">
+      <p class="kicker">We're getting married</p>
+      <h1>Kat &amp; Hayden</h1>
+      <p class="date">Saturday, December 4, 2027</p>
+      <hr class="rule">
+      <h3>The Grand Lady</h3>
+      <p>19704 Hogeye Road, Manor, TX 78653<br>Just east of Austin</p>
+      <p><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=The+Grand+Lady+19704+Hogeye+Road+Manor+TX+78653">Get directions</a></p>
+    </div></div>
+  </section>
+
+  <section class="node" data-id="stay" style="--c:#2f6e4b">
+    <button class="tab">Stay &amp; See</button>
+    <div class="panel"><div class="wrap">
+      <h2>Where to stay and what to see</h2>
+      <div class="filters">
+        <button class="btn" data-filter="all" aria-pressed="true">Everything</button>
+        <button class="btn" data-filter="stay" aria-pressed="false">Where to stay</button>
+        <button class="btn" data-filter="visit" aria-pressed="false">Our favorites</button>
+      </div>
+      <div id="map">Map appears here once a Google Maps API key is added.</div>
+      <ul id="list"></ul>
+    </div></div>
+  </section>
+
+  <section class="node" data-id="faq" style="--c:var(--gold)">
+    <button class="tab">FAQ</button>
+    <div class="panel"><div class="wrap">
+      <h2>Questions &amp; answers</h2>
+      <!-- Edit the answers below -->
+      <details open><summary>When and where is the wedding?</summary><p>Saturday, December 4, 2027 at The Grand Lady, 19704 Hogeye Road, Manor, TX 78653.</p></details>
+      <details><summary>What time should I arrive?</summary><p>We'll share the schedule soon.</p></details>
+      <details><summary>What is the dress code?</summary><p>Details coming soon.</p></details>
+      <details><summary>Can I bring a guest?</summary><p>Details coming soon.</p></details>
+      <details><summary>Are kids welcome?</summary><p>Details coming soon.</p></details>
+      <details><summary>Will the wedding be indoors or outdoors?</summary><p>Details coming soon.</p></details>
+      <details><summary>How do I get there?</summary><p>The venue is outside central Austin, so plan your ride ahead of time.</p></details>
+    </div></div>
+  </section>
+
+  <section class="node" data-id="registry" style="--c:var(--berry)">
+    <button class="tab">Registry</button>
+    <div class="panel"><div class="wrap center">
+      <h2>Our registry</h2>
+      <p>Having you there is the best gift. If you'd like to give something more, our registry is the place.</p>
+      <p><a id="registry-link" class="btn solid" target="_blank" rel="noopener">View our registry</a></p>
+    </div></div>
+  </section>
 </main>
 
-<footer>
-  <!-- Replace # with your registry link -->
-  <a class="registry" href="#">Our registry</a>
-</footer>
-
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="config.js"></script>
 <script>
 // ===== EDIT THIS SECTION =====
-const API_KEY = window.APP_CONFIG?.GOOGLE_MAPS_API_KEY || "YOUR_API_KEY";  // set in config.js
-const MAP_ID = "DEMO_MAP_ID"; // for testing; create your own map ID before launch
+const API_KEY = window.APP_CONFIG?.GOOGLE_MAPS_API_KEY || "YOUR_API_KEY"; // set in config.js
+const MAP_ID = "DEMO_MAP_ID"; // replace with your own map ID
+const REGISTRY_URL = ""; // paste your registry link between the quotes
 
-// type: "venue", "stay" or "visit". To get lat/lng, right-click a spot in Google Maps.
+// type: "venue", "stay" or "visit"
 const PLACES = [
-  // { type:"venue", name:"Venue name", lat:0, lng:0, note:"Ceremony and reception" },
-
+  { type:"venue", name:"The Grand Lady", lat:30.2967, lng:-97.5059, note:"Our wedding venue" },
   { type:"stay", name:"Downtown", lat:30.2672, lng:-97.7431, note:"Lots of hotels, walkable to restaurants and nightlife." },
   { type:"stay", name:"South Congress", lat:30.2489, lng:-97.7501, note:"Shops, food and boutique hotels just south of the river." },
   { type:"stay", name:"East Austin", lat:30.2626, lng:-97.7223, note:"Neighborhood feel with bars, coffee and rentals." },
   { type:"stay", name:"The Domain", lat:30.4021, lng:-97.7253, note:"North Austin hotels near shopping and dining." },
-
-  // Sample picks: swap in your own favorites and notes
   { type:"visit", name:"Barton Springs Pool", lat:30.2640, lng:-97.7713, note:"Spring-fed swimming in Zilker Park." },
   { type:"visit", name:"Franklin Barbecue", lat:30.2701, lng:-97.7313, note:"Famous brisket. Expect a long line." },
   { type:"visit", name:"Texas State Capitol", lat:30.2747, lng:-97.7404, note:"Worth a stroll inside and around the grounds." },
   { type:"visit", name:"Mount Bonnell", lat:30.3207, lng:-97.7734, note:"Short stair climb to a view over Lake Austin." },
-  { type:"visit", name:"Blanton Museum of Art", lat:30.2809, lng:-97.7374, note:"A good option for a hot or rainy afternoon." }
+  { type:"visit", name:"Blanton Museum of Art", lat:30.2809, lng:-97.7374, note:"A good option for a chilly or rainy afternoon." }
 ];
 // ===== END OF EDIT SECTION =====
 
-const COLORS = { venue:"#6b4c8a", stay:"#3f6b5b", visit:"#b5553a" };
+// ----- Network graph -----
+const IDS = ["home", "stay", "faq", "registry"];
+const stage = document.getElementById("stage");
+const nodes = IDS.map(id => {
+  const el = document.querySelector(`[data-id="${id}"]`);
+  return { id, el, panel: el.querySelector(".panel") };
+});
+const links = d3.select("#links").selectAll("path").data(nodes).join("path");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fromHash = () => IDS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+let active = fromHash();
+let readyTimer;
+
+// Each small node has its own spot around the oval (angle in degrees) and its own size
+const ANGLE = { home:-142, stay:145, faq:-38, registry:35 };
+const SIZE = { home:1.08, stay:1.12, faq:.92, registry:1 };
+
+// Where every node wants to be for the current screen size and active node
+function setTargets() {
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const narrow = W < 760;
+  const d = narrow ? 88 : Math.min(128, H * .19);
+  const others = IDS.filter(id => id !== active);
+  const roundShape = active === "home" || active === "registry";
+  const main = narrow
+    ? { x:W/2, y:(H - d - 14)/2 + 4, w:W - 14, h:H - d - 22 }
+    : { x:W/2, y:H/2, w:Math.min(W * (roundShape ? .62 : .7), 900), h:Math.min(H * (roundShape ? .84 : .88), 740) };
+
+  nodes.forEach(n => {
+    const on = n.id === active;
+    let t;
+    if (on) {
+      t = main;
+      n.shape = narrow ? (roundShape ? "30% / 18%" : "56px") : (roundShape ? "50%" : "24% / 28%");
+    } else {
+      const s = d * SIZE[n.id];
+      if (narrow) {
+        const i = others.indexOf(n.id);
+        t = { x:W/2 + (i - 1) * s * 1.12, y:H - s/2 - (i === 1 ? 10 : 30), w:s, h:s };
+      } else {
+        const a = ANGLE[n.id] * Math.PI / 180;
+        const reach = s/2 + 26;
+        t = { x:main.x + Math.cos(a) * (main.w/2 + (roundShape ? reach : reach + 40)),
+              y:main.y + Math.sin(a) * (main.h/2 + (roundShape ? reach : reach + 10)), w:s, h:s };
+        t.x = Math.max(s/2 + 8, Math.min(W - s/2 - 8, t.x));
+        t.y = Math.max(s/2 + 8, Math.min(H - s/2 - 8, t.y));
+      }
+      n.shape = "50%";
+    }
+    n.tx = t.x; n.ty = t.y; n.tw = t.w; n.th = t.h;
+    // Keep the content clear of the curved edges
+    if (on) {
+      const px = narrow ? 14 : t.w * (roundShape ? .14 : .08);
+      const py = narrow ? (roundShape ? 40 : 24) : t.h * (roundShape ? .12 : .07);
+      n.panel.style.inset = `${py}px ${px}px`;
+    }
+  });
+}
+
+function draw() {
+  const hub = nodes.find(n => n.id === active);
+  nodes.forEach(n => {
+    Object.assign(n.el.style, {
+      left:(n.x - n.w/2) + "px", top:(n.y - n.h/2) + "px", width:n.w + "px", height:n.h + "px"
+    });
+  });
+  links.attr("d", n => {
+    const mx = (hub.x + n.x)/2 + (n.y - hub.y) * .12;
+    const my = (hub.y + n.y)/2 - (n.x - hub.x) * .12;
+    return `M${hub.x},${hub.y}Q${mx},${my} ${n.x},${n.y}`;
+  });
+}
+
+// A d3 force simulation pulls each node toward its spot, with a gentle drift
+const drift = (n, phase) => reduced || n.id === active ? 0 : Math.sin(performance.now()/1400 + IDS.indexOf(n.id)*2 + phase) * 7;
+const simulation = d3.forceSimulation()
+  .alphaDecay(0)
+  .velocityDecay(.28)
+  .force("cluster", () => nodes.forEach(n => {
+    n.vx += (n.tx + drift(n, 0) - n.x) * .05;
+    n.vy += (n.ty + drift(n, 1.6) - n.y) * .05;
+    n.w += (n.tw - n.w) * .14;
+    n.h += (n.th - n.h) * .14;
+  }))
+  .on("tick", draw)
+  .stop();
+
+function snap() {
+  nodes.forEach(n => Object.assign(n, { x:n.tx, y:n.ty, w:n.tw, h:n.th, vx:0, vy:0 }));
+  draw();
+}
+
+function open(id) {
+  active = id;
+  clearTimeout(readyTimer);
+  setTargets();
+  nodes.forEach(n => {
+    n.el.classList.toggle("active", n.id === id);
+    n.el.classList.remove("ready");
+    n.el.style.zIndex = n.id === id ? 1 : 2;
+    n.el.style.borderRadius = n.shape;
+  });
+  if (reduced) snap();
+  readyTimer = setTimeout(() => {
+    nodes.find(n => n.id === id).el.classList.add("ready");
+    if (id === "stay") startMap();
+  }, reduced ? 0 : 600);
+}
+
+nodes.forEach(n => n.el.querySelector(".tab").addEventListener("click", () => {
+  // Some preview windows block address changes, so never let that stop the click
+  try { history.pushState(null, "", "#" + n.id); } catch (e) {}
+  open(n.id);
+}));
+addEventListener("popstate", () => open(fromHash()));
+addEventListener("resize", () => { open(active); snap(); });
+
+const registry = document.getElementById("registry-link");
+if (REGISTRY_URL) registry.href = REGISTRY_URL;
+else { registry.textContent = "Registry link coming soon"; registry.removeAttribute("target"); }
+
+// ----- Places and map -----
+const COLORS = { venue:"#6e1e2c", stay:"#1f4d36", visit:"#8c6a2f" };
 const list = document.getElementById("list");
 const markers = [];
-let map, infoWindow;
+let map, infoWindow, mapRequested = false;
 
-const query = p => encodeURIComponent(p.name + ", Austin, TX");
+const query = p => encodeURIComponent(p.name + (p.type === "venue" ? ", Manor, TX" : ", Austin, TX"));
 
 function link(text, href) {
   const a = document.createElement("a");
@@ -88,9 +293,7 @@ function card(p) {
   const h = document.createElement("h3"); h.textContent = p.name;
   const n = document.createElement("p"); n.textContent = p.note;
   li.append(h, n, link("Google Maps", "https://www.google.com/maps/search/?api=1&query=" + query(p)));
-  if (p.type === "stay") {
-    li.append(link("Airbnb", "https://www.airbnb.com/s/" + query(p) + "/homes"));
-  }
+  if (p.type === "stay") li.append(link("Airbnb", "https://www.airbnb.com/s/" + query(p) + "/homes"));
   return li;
 }
 
@@ -107,13 +310,23 @@ function show(filter) {
     marker.map = on ? map : null;
     if (on) bounds.extend(marker.position);
   });
-  if (!bounds.isEmpty()) map.fitBounds(bounds, 60);
+  map.fitBounds(bounds, 50);
 }
 
 document.querySelectorAll("[data-filter]").forEach(btn => btn.addEventListener("click", () => {
   document.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed", b === btn));
   show(btn.dataset.filter);
 }));
+
+// Loaded the first time the Stay & See node opens, so the map has its full size
+function startMap() {
+  if (mapRequested || API_KEY === "YOUR_API_KEY") return;
+  mapRequested = true;
+  const s = document.createElement("script");
+  s.src = "https://maps.googleapis.com/maps/api/js?key=" + API_KEY + "&v=weekly&loading=async&callback=initMap";
+  s.async = true;
+  document.head.append(s);
+}
 
 async function initMap() {
   const [{ Map, InfoWindow }, { AdvancedMarkerElement, PinElement }] = await Promise.all([
@@ -122,19 +335,18 @@ async function initMap() {
   ]);
   const el = document.getElementById("map");
   el.textContent = ""; el.style.display = "block"; el.style.padding = "0";
-  map = new Map(el, { center:{ lat:30.2672, lng:-97.7431 }, zoom:12, mapId:MAP_ID });
+  map = new Map(el, { center:{ lat:30.2672, lng:-97.7431 }, zoom:11, mapId:MAP_ID });
   infoWindow = new InfoWindow();
 
   PLACES.forEach(place => {
-    const pin = new PinElement({ background:COLORS[place.type], borderColor:"#fff", glyphColor:"#fff" });
+    const pin = new PinElement({ background:COLORS[place.type], borderColor:"#fbf8f3", glyphColor:"#fbf8f3" });
     const marker = new AdvancedMarkerElement({
       map, position:{ lat:place.lat, lng:place.lng }, title:place.name,
       content:pin.element, gmpClickable:true
     });
     marker.addListener("click", () => {
-      const box = card(place);
       const div = document.createElement("div");
-      div.append(...box.childNodes);
+      div.append(...card(place).childNodes);
       infoWindow.setContent(div);
       infoWindow.open({ map, anchor:marker });
     });
@@ -144,13 +356,14 @@ async function initMap() {
 }
 
 show("all");
+open(active);
+snap();
+if (!reduced) simulation.nodes(nodes).restart();
 
-if (API_KEY !== "YOUR_API_KEY") {
-  const s = document.createElement("script");
-  s.src = "https://maps.googleapis.com/maps/api/js?key=" + API_KEY + "&v=weekly&loading=async&callback=initMap";
-  s.async = true;
-  document.head.append(s);
-}
+// Google calls this if it rejects the key
+window.gm_authFailure = () => {
+  document.getElementById("map").textContent = "The map couldn't load. Please use the Google Maps links below.";
+};
 </script>
 </body>
 </html>
