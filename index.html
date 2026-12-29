@@ -45,9 +45,10 @@
   <a class="registry" href="#">Our registry</a>
 </footer>
 
+<script src="config.js"></script>
 <script>
 // ===== EDIT THIS SECTION =====
-const API_KEY = "AIzaSyA6UuK7GmUqNo3oH1xD_uHbRKS1skNPsOs";
+const API_KEY = window.MAPS_API_KEY || "YOUR_API_KEY"; // set in config.js
 const MAP_ID = "DEMO_MAP_ID"; // for testing; create your own map ID before launch
 
 // type: "venue", "stay" or "visit". To get lat/lng, right-click a spot in Google Maps.
