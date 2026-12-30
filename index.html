@@ -79,6 +79,9 @@
   fieldset { border:0; padding:0; margin:0 0 10px; }
   fieldset label { display:inline-block; margin-right:18px; }
   form > .btn { display:block; margin:8px auto; }
+  #rsvp-done:focus { outline:none; }
+  .check { width:72px; height:72px; margin:0 auto 12px; border-radius:50%; background:var(--forest); color:var(--cream); font-size:2.4rem; line-height:72px; box-shadow:0 0 0 4px var(--cream), 0 0 0 5px var(--champagne); }
+  #rsvp-thanks { font-size:1.4rem; }
   #rsvp-status { text-align:center; color:var(--burgundy); }
   @media (max-width:759px) { .tab { font-size:1.08rem; padding:6px; } }
 
@@ -131,6 +134,7 @@
   <section class="node" data-id="rsvp" style="--c:#1f5560">
     <button class="tab">RSVP</button>
     <div class="panel"><div class="wrap center">
+      <div id="rsvp-ask">
       <h2>Will you join us?</h2>
       <form id="rsvp-form">
         <label>Your name<input name="name" required maxlength="100" autocomplete="name"></label>
@@ -146,9 +150,17 @@
         </div>
         <label>A note for us (optional)<textarea name="note" rows="3" maxlength="1000"></textarea></label>
         <button class="btn solid">Send RSVP</button>
-        <p><em>Plans changed? Send the form again with the same name to update your reply.</em></p>
         <p id="rsvp-status" role="status"></p>
       </form>
+      </div>
+      <div id="rsvp-done" role="status" tabindex="-1" hidden>
+        <div class="check" aria-hidden="true">✓</div>
+        <h2>RSVP received</h2>
+        <p id="rsvp-thanks"></p>
+        <hr class="rule">
+        <p><em>Plans changed? Send the form again with the same name to update your reply.</em></p>
+        <button type="button" class="btn" id="rsvp-again">Update my RSVP</button>
+      </div>
     </div></div>
   </section>
 
@@ -341,6 +353,15 @@ document.getElementById("rsvp-cta").addEventListener("click", () => {
 form.addEventListener("change", () => {
   document.getElementById("party-fields").hidden = form.elements.attending.value !== "yes";
 });
+// Swaps between the form and the confirmation. Answers stay filled in for easy updates.
+function showDone(done) {
+  const view = document.getElementById("rsvp-done");
+  document.getElementById("rsvp-ask").hidden = done;
+  view.hidden = !done;
+  form.closest(".panel").scrollTop = 0;
+  if (done) view.focus({ preventScroll: true });
+}
+document.getElementById("rsvp-again").addEventListener("click", () => showDone(false));
 form.addEventListener("submit", async e => {
   e.preventDefault();
   const button = form.querySelector(".btn");
@@ -354,9 +375,9 @@ form.addEventListener("submit", async e => {
     });
     if (!res.ok || !(await res.json()).ok) throw new Error();
     const yes = form.elements.attending.value === "yes";
-    form.reset();
-    document.getElementById("party-fields").hidden = true;
-    status.textContent = yes ? "Thank you! We can't wait to celebrate with you." : "Thank you for letting us know. We'll miss you!";
+    document.getElementById("rsvp-thanks").textContent = yes ? "Thank you! We can't wait to celebrate with you." : "Thank you for letting us know. We'll miss you!";
+    status.textContent = "";
+    showDone(true);
   } catch (err) {
     status.textContent = "Something went wrong and your RSVP wasn't saved. Please try again.";
   }
