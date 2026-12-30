@@ -22,6 +22,10 @@ export async function POST(request) {
       note: text(body.note, 1000)
     })
   });
-  const saved = await res.json().then(r => r.ok === true).catch(() => false);
+  const reply = await res.text();
+  let saved = false;
+  try { saved = JSON.parse(reply).ok === true; } catch (e) {}
+  // Shows up in Vercel's logs, to explain a failed save
+  if (!saved) console.error('RSVP not saved. Google replied', res.status, reply.replace(/\s+/g, ' ').slice(0, 600));
   return Response.json({ ok: saved }, { status: saved ? 200 : 502 });
 }
