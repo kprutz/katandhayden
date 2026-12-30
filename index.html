@@ -71,9 +71,47 @@
       linear-gradient(270deg, transparent, var(--gold)) right center/40% 1px no-repeat,
       radial-gradient(circle, var(--burgundy) 4px, transparent 5px) center no-repeat; }
   @media (max-width:759px) { h1 { font-size:3.3rem; } h2 { font-size:2.1rem; } }
+
+  /* ----- RSVP ----- */
+  form { max-width:420px; width:100%; margin:0 auto; text-align:left; }
+  form label { display:block; margin-bottom:10px; }
+  input:not([type=radio]), textarea { display:block; width:100%; font:inherit; padding:7px 12px; border:1px solid #cdbf9f; border-radius:10px; background:#fff; color:var(--ink); }
+  fieldset { border:0; padding:0; margin:0 0 10px; }
+  fieldset label { display:inline-block; margin-right:18px; }
+  form > .btn { display:block; margin:8px auto; }
+  #rsvp-status { text-align:center; color:var(--burgundy); }
+  @media (max-width:759px) { .tab { font-size:1.08rem; padding:6px; } }
+
+  #lumos { position:fixed; inset:0; z-index:10; pointer-events:none; --r:4px; --glow:0;
+    background:radial-gradient(circle at 50% 50%, transparent 0, rgba(3,8,5,.35) calc(var(--r) * .55), #030805 var(--r)); }
+  #lumos::after { content:""; position:absolute; left:50%; top:50%; width:140px; height:140px; margin:-70px; border-radius:50%; opacity:var(--glow);
+    background:radial-gradient(circle, #fff 0 3px, rgba(255,241,200,.9) 8px, rgba(216,189,126,.35) 28px, transparent 70px); }
 </style>
 </head>
 <body>
+<!-- "Lumos": plays once, right after the password is accepted -->
+<script>
+(() => {
+  if (!document.cookie.split("; ").includes("lumos=1")) return;
+  document.cookie = "lumos=; Path=/; Max-Age=0";
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const dark = document.createElement("div");
+  dark.id = "lumos";
+  dark.setAttribute("aria-hidden", "true");
+  document.body.append(dark);
+  let start;
+  requestAnimationFrame(function frame(now) {
+    start ??= now;
+    const t = Math.min(1, (now - start) / 3200);
+    const full = Math.hypot(innerWidth, innerHeight);
+    const spark = Math.min(1, t / .3);                       // the wand tip kindles
+    const grow = Math.pow(Math.max(0, (t - .25) / .75), 2.2); // then the light spreads
+    dark.style.setProperty("--r", (4 + 26 * spark + full * grow) + "px");
+    dark.style.setProperty("--glow", (spark * (1 - grow)).toFixed(3));
+    if (t < 1) requestAnimationFrame(frame); else dark.remove();
+  });
+})();
+</script>
 <main id="stage">
   <svg id="links" aria-hidden="true"></svg>
 
@@ -86,7 +124,31 @@
       <hr class="rule">
       <h3>The Grand Lady</h3>
       <p>19704 Hogeye Road, Manor, TX 78653<br>Just east of Austin</p>
-      <p><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=The+Grand+Lady+19704+Hogeye+Road+Manor+TX+78653">Get directions</a></p>
+      <p><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=The+Grand+Lady+19704+Hogeye+Road+Manor+TX+78653">Get directions</a> <button class="btn solid" id="rsvp-cta">RSVP</button></p>
+    </div></div>
+  </section>
+
+  <section class="node" data-id="rsvp" style="--c:#1f5560">
+    <button class="tab">RSVP</button>
+    <div class="panel"><div class="wrap center">
+      <h2>Will you join us?</h2>
+      <form id="rsvp-form">
+        <label>Your name<input name="name" required maxlength="100" autocomplete="name"></label>
+        <fieldset>
+          <legend>Can you make it?</legend>
+          <label><input type="radio" name="attending" value="yes" required> Joyfully accept</label>
+          <label><input type="radio" name="attending" value="no"> Regretfully decline</label>
+        </fieldset>
+        <div id="party-fields" hidden>
+          <label>How many in your party, including you?<input name="party" type="number" min="1" max="10" value="1"></label>
+          <label>Names of your guests<input name="guests" maxlength="300"></label>
+          <label>Dietary needs<input name="diet" maxlength="300"></label>
+        </div>
+        <label>A note for us (optional)<textarea name="note" rows="3" maxlength="1000"></textarea></label>
+        <button class="btn solid">Send RSVP</button>
+        <p><em>Plans changed? Send the form again with the same name to update your reply.</em></p>
+        <p id="rsvp-status" role="status"></p>
+      </form>
     </div></div>
   </section>
 
@@ -153,7 +215,7 @@ const PLACES = [
 // ===== END OF EDIT SECTION =====
 
 // ----- Network graph -----
-const IDS = ["home", "stay", "faq", "registry"];
+const IDS = ["home", "rsvp", "stay", "faq", "registry"];
 const stage = document.getElementById("stage");
 const nodes = IDS.map(id => {
   const el = document.querySelector(`[data-id="${id}"]`);
@@ -166,14 +228,14 @@ let active = fromHash();
 let readyTimer;
 
 // Each small node has its own spot around the oval (angle in degrees) and its own size
-const ANGLE = { home:-142, stay:145, faq:-38, registry:35 };
-const SIZE = { home:1.08, stay:1.12, faq:.92, registry:1 };
+const ANGLE = { home:-142, rsvp:0, stay:145, faq:-38, registry:35 };
+const SIZE = { home:1.08, rsvp:1.1, stay:1.12, faq:.92, registry:1 };
 
 // Where every node wants to be for the current screen size and active node
 function setTargets() {
   const W = stage.clientWidth, H = stage.clientHeight;
   const narrow = W < 760;
-  const d = narrow ? 88 : Math.min(128, H * .19);
+  const d = narrow ? Math.min(82, W / 4.7) : Math.min(128, H * .19);
   const others = IDS.filter(id => id !== active);
   const roundShape = active === "home" || active === "registry";
   const main = narrow
@@ -190,7 +252,7 @@ function setTargets() {
       const s = d * SIZE[n.id];
       if (narrow) {
         const i = others.indexOf(n.id);
-        t = { x:W/2 + (i - 1) * s * 1.12, y:H - s/2 - (i === 1 ? 10 : 30), w:s, h:s };
+        t = { x:W/2 + (i - 1.5) * W/4, y:H - s/2 - (i % 2 ? 10 : 30), w:s, h:s };
       } else {
         const a = ANGLE[n.id] * Math.PI / 180;
         const reach = s/2 + 26;
@@ -268,6 +330,38 @@ nodes.forEach(n => n.el.querySelector(".tab").addEventListener("click", () => {
 }));
 addEventListener("popstate", () => open(fromHash()));
 addEventListener("resize", () => { open(active); snap(); });
+
+// ----- RSVP form -----
+const form = document.getElementById("rsvp-form");
+const status = document.getElementById("rsvp-status");
+document.getElementById("rsvp-cta").addEventListener("click", () => {
+  try { history.pushState(null, "", "#rsvp"); } catch (e) {}
+  open("rsvp");
+});
+form.addEventListener("change", () => {
+  document.getElementById("party-fields").hidden = form.elements.attending.value !== "yes";
+});
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const button = form.querySelector(".btn");
+  button.disabled = true;
+  status.textContent = "Sending...";
+  try {
+    const res = await fetch("/api/rsvp", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    if (!res.ok || !(await res.json()).ok) throw new Error();
+    const yes = form.elements.attending.value === "yes";
+    form.reset();
+    document.getElementById("party-fields").hidden = true;
+    status.textContent = yes ? "Thank you! We can't wait to celebrate with you." : "Thank you for letting us know. We'll miss you!";
+  } catch (err) {
+    status.textContent = "Something went wrong and your RSVP wasn't saved. Please try again.";
+  }
+  button.disabled = false;
+});
 
 const registry = document.getElementById("registry-link");
 if (REGISTRY_URL) registry.href = REGISTRY_URL;
